@@ -7,6 +7,14 @@ services:
     # user: は指定しない。Dockerfile の USER node がデフォルトユーザーになる。
     # compose 側で user: を固定すると VS Code Server の初期セットアップで
     # 権限エラーが起きるため、ユーザー切替は devcontainer.json の remoteUser に一任。
+
+    # postgres を先に起動させる。ただし healthcheck の完了までは待たない。
+    # condition: service_healthy を付けると、DB が起動失敗したときに devcontainer 自体が
+    # 上がらなくなり、原因を調べることすらできなくなる。
+    # Flask は後から手動で起動するので、その時点では DB は確実に準備できている。
+    depends_on:
+      - postgres
+
     environment:
       # Claude Code の全状態 (.claude/ 配下 + .claude.json) を /home/node/.claude に集約。
       # これにより claude-state ボリューム１個で auth・設定・履歴の永続化が完結する。
@@ -38,6 +46,34 @@ services:
       # VS Code のターミナル(zsh)が起動時にこの $HOME/.zshrc を読み込む。
       - ./.zshrc:/home/node/.zshrc
 
+  # アプリ用の Postgres。
+  # Flask からは compose ネットワーク経由で、ホスト名 postgres の 5432 番として見える。
+  # (compose は同一ファイル内のサービス名を DNS 名として解決してくれる)
+  #
+  # ホスト側にポートを公開していないのは、Mac 上で別の Postgres が動いていた場合に
+  # 5432 が衝突するため。ホストの GUI クライアントから繋ぎたくなったら
+  # ports: ["5432:5432"] を足す。
+  #
+  # イメージは 17 系。devcontainer 側に入れる postgresql-client (Debian trixie 提供) が
+  # 17 なので、サーバーとクライアントのバージョンを揃えている。
+  postgres:
+    image: postgres:17
+    environment:
+      - POSTGRES_USER=app
+      - POSTGRES_PASSWORD=app_password
+      - POSTGRES_DB=calibration
+    volumes:
+      # データを named volume に置く。コンテナを作り直しても中身は消えない。
+      # 逆に、DB を作り直したいときは docker volume rm で明示的に消す必要がある。
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # pg_isready は「サーバーが接続を受け付けられる状態か」を終了コードで返すコマンド。
+      # 起動直後は初期化中で接続できないため、これで準備完了を判定する。
+      test: ["CMD-SHELL", "pg_isready -U app -d calibration"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   # これらのボリューム名は内部的には、
   # cc-dev-container_devcontainer_claude-bashhistory と、
@@ -45,3 +81,6 @@ volumes:
   # 別の階層で同じフォルダ名のプロジェクトを作ると、競合してしまうので注意。
   claude-state:
   claude-bashhistory:
+
+  # Postgres のデータ領域。上と同様、実体は cc-dev-container_devcontainer_postgres-data になる。
+  postgres-data:
