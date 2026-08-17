@@ -134,3 +134,7 @@ temp/
 
 # ===== Project-local (not versioned) =====
 creation_log.md
+
+# playwright-cli がスナップショット・スクリーンショットを吐く場所。
+# 設定ファイル (.playwright/cli.config.json) だけはコミットする。
+.playwright/output/

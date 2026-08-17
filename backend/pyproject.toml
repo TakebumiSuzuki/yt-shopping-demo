@@ -1,0 +1,33 @@
+[project]
+name = "calibration-backend"
+version = "0.1.0"
+description = "YouTube Shopping calibration app - Flask API"
+requires-python = ">=3.13"
+dependencies = [
+    "flask>=3.1.3",
+    "flask-sqlalchemy>=3.1.1",
+    "sqlalchemy>=2.0.52",
+    "alembic>=1.19.1",
+    "pydantic[email]>=2.13.4",
+    "psycopg[binary]>=3.3.4",
+    "python-dotenv>=1.2.3",
+]
+
+# uv がこのプロジェクトを「インストール可能なパッケージ」として扱わないようにする。
+# アプリケーション (ライブラリではない) なので、ビルドもインストールも不要。
+# これを false にしないと uv sync が build backend を要求してエラーになる。
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+# E,W = pycodestyle / F = pyflakes / I = isort (import 並べ替え)
+# B = flake8-bugbear (バグになりやすい書き方) / UP = pyupgrade (古い書き方の検出)
+# UP は Optional[str] -> str | None のような指摘もしてくれる。
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"

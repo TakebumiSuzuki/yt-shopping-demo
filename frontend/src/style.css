@@ -1,0 +1,122 @@
+/* Inter (可変フォント)。npm パッケージから読むので外部 CDN に依存しない。 */
+@import '@fontsource-variable/inter';
+
+/* Tailwind v4 の読み込み。v3 の @tailwind base/components/utilities の代わり。 */
+@import 'tailwindcss';
+
+/* --------------------------------------------------------------------------
+   ダークモードの切替方法
+   既定の dark: は OS 設定 (prefers-color-scheme) に連動する。
+   ここで @custom-variant を定義して上書きし、<html data-theme="dark"> が
+   付いているときだけ dark: が効くようにする。
+   :where() を使うのは詳細度を 0 に保つため (通常のクラスと競合させない)。
+   OS 設定を初期値にする処理は composables/useTheme.ts が担当する。
+   -------------------------------------------------------------------------- */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* --------------------------------------------------------------------------
+   @theme で定義した値は、Tailwind のユーティリティクラスとして使えるようになる。
+   例: --color-surface -> bg-surface / text-surface / border-surface
+   -------------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* --------------------------------------------------------------------------
+   配色。業務アプリとして騒がしくならないよう彩度を抑えている。
+   ライト/ダークで同じ変数名の中身だけ入れ替えるので、
+   コンポーネント側は bg-[var(--surface)] のように一度書けば両対応になる。
+   -------------------------------------------------------------------------- */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f7f8f8;
+  --border: #e3e5e8;
+  --border-strong: #c9ccd1;
+  --text: #16181d;
+  --text-muted: #6b7280;
+  --accent: #2563eb;
+  --accent-text: #ffffff;
+  --overlay-backdrop: rgb(16 18 24 / 45%);
+
+  /* verdict バッジ (背景 / 文字 / 枠) */
+  --v-brand-bg: #e8effc;
+  --v-brand-fg: #1d4ed8;
+  --v-brand-bd: #c3d5f7;
+
+  --v-utility-bg: #e6f4ec;
+  --v-utility-fg: #15803d;
+  --v-utility-bd: #bfe3cd;
+
+  --v-channel-bg: #fdf2e0;
+  --v-channel-fg: #b45309;
+  --v-channel-bd: #f3ddb4;
+
+  --v-notrelated-bg: #fceceb;
+  --v-notrelated-fg: #b91c1c;
+  --v-notrelated-bd: #f4cecc;
+
+  /* トースト */
+  --toast-ok-bg: #15803d;
+  --toast-err-bg: #b91c1c;
+  --toast-fg: #ffffff;
+}
+
+[data-theme='dark'] {
+  --bg: #101215;
+  --surface: #171a1f;
+  --surface-subtle: #1d2127;
+  --border: #2a2f37;
+  --border-strong: #3c434e;
+  --text: #e6e8ec;
+  --text-muted: #98a1ae;
+  --accent: #3b82f6;
+  --accent-text: #ffffff;
+  --overlay-backdrop: rgb(0 0 0 / 65%);
+
+  --v-brand-bg: #16233d;
+  --v-brand-fg: #93b4fa;
+  --v-brand-bd: #23365c;
+
+  --v-utility-bg: #122a1d;
+  --v-utility-fg: #7ed4a0;
+  --v-utility-bd: #1e422e;
+
+  --v-channel-bg: #2e2210;
+  --v-channel-fg: #eab566;
+  --v-channel-bd: #48351a;
+
+  --v-notrelated-bg: #331617;
+  --v-notrelated-fg: #f09a97;
+  --v-notrelated-bd: #4d2224;
+
+  --toast-ok-bg: #1a7f4b;
+  --toast-err-bg: #c53434;
+  --toast-fg: #ffffff;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: theme(--font-sans);
+  /* 文字を少し細く見せて、業務アプリらしい落ち着いた見た目にする。 */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* フラットデザインの方針: 影とグラデーションは使わない。
+   境界は必ず 1px の線で表現する。 */
+
+/* 3 行で切り詰めて末尾を "…" にする。Tailwind の line-clamp-3 と同等だが、
+   一覧セルで多用するので意味の分かる名前を付けておく。 */
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
