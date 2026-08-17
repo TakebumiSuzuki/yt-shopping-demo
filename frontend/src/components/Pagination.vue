@@ -25,10 +25,13 @@ const buttonStyle = { borderColor: 'var(--border)', color: 'var(--text)' }
 </script>
 
 <template>
-  <div class="flex items-center justify-between text-sm" :style="{ color: 'var(--text-muted)' }">
+  <!-- 3 分割のグリッド。真ん中の列にボタンを置くことで、
+       左の件数表示の長さに関係なくボタンが画面中央に来る
+       (justify-between だと、件数表示の文字数でボタン位置がずれる)。 -->
+  <div class="grid grid-cols-3 items-center text-sm" :style="{ color: 'var(--text-muted)' }">
     <span>Showing {{ from }}–{{ to }} of {{ total }}</span>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center justify-center gap-2">
       <button
         type="button"
         class="flex h-8 items-center gap-1 rounded border px-2 disabled:opacity-40"

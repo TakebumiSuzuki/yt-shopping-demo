@@ -22,8 +22,10 @@ watch(thumbSrc, () => {
 </script>
 
 <template>
+  <!-- hover:bg-[var(--...)] は Tailwind の任意値記法。
+       td 側の背景は透明なので、tr に付けた色が行全体に出る。 -->
   <tr
-    class="cursor-pointer border-t transition-colors"
+    class="cursor-pointer border-t transition-colors hover:bg-[var(--row-hover)]"
     :style="{ borderColor: 'var(--border)' }"
     @click="$emit('open')"
   >
@@ -56,6 +58,12 @@ watch(thumbSrc, () => {
       </span>
     </td>
 
+    <!-- 投稿者。email と日時を縦に積んで横幅を節約する。 -->
+    <td class="p-3 align-top text-xs" :style="{ color: 'var(--text-muted)' }">
+      <div class="truncate" :style="{ color: 'var(--text)' }">{{ caseItem.author_email }}</div>
+      <div class="mt-1">{{ formatDateTime(caseItem.created_at) }}</div>
+    </td>
+
     <!-- reasoning。未回答なら本文が無いので、代わりに [Answer] をセル中央に出す。 -->
     <td class="relative p-3 pb-9 align-top">
       <template v-if="caseItem.final_verdict">
@@ -74,12 +82,6 @@ watch(thumbSrc, () => {
           Answer
         </span>
       </div>
-    </td>
-
-    <!-- 投稿者。email と日時を縦に積んで横幅を節約する。 -->
-    <td class="p-3 align-top text-xs" :style="{ color: 'var(--text-muted)' }">
-      <div class="truncate" :style="{ color: 'var(--text)' }">{{ caseItem.author_email }}</div>
-      <div class="mt-1">{{ formatDateTime(caseItem.created_at) }}</div>
     </td>
 
     <!-- 回答者。未回答なら空欄。 -->

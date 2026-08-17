@@ -14,21 +14,23 @@ defineEmits<{ open: [caseItem: Case] }>()
       <colgroup>
         <col class="w-36" />
         <col />
-        <col />
         <col class="w-44" />
+        <col />
         <col class="w-44" />
       </colgroup>
 
       <thead>
         <tr
-          class="text-left text-xs font-medium tracking-wide uppercase"
+          class="text-center text-xs font-medium tracking-wide uppercase"
           :style="{ backgroundColor: 'var(--surface-subtle)', color: 'var(--text-muted)' }"
         >
+          <!-- 既定は中央揃え。email の列だけは、下のセルの内容が左揃えで
+               幅も狭いため、見出しも左端に合わせる。 -->
           <th class="p-3">Video</th>
           <th class="p-3">Ambiguity</th>
+          <th class="p-3 text-left">Submitted by</th>
           <th class="p-3">Reasoning</th>
-          <th class="p-3">Submitted by</th>
-          <th class="p-3">Answered by</th>
+          <th class="p-3 text-left">Answered by</th>
         </tr>
       </thead>
 

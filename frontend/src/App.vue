@@ -11,7 +11,7 @@ import CaseTable from '@/components/CaseTable.vue'
 import Pagination from '@/components/Pagination.vue'
 import CaseOverlay from '@/components/CaseOverlay.vue'
 
-const PER_PAGE = 20
+const PER_PAGE = 10
 
 const { showError } = useToast()
 
@@ -113,37 +113,43 @@ function onDeleted(id: number) {
 
 <template>
   <div class="min-h-screen" :style="{ backgroundColor: 'var(--bg)', color: 'var(--text)' }">
-    <div class="mx-auto max-w-[1400px] px-6 py-6">
-      <header class="mb-6 flex items-center justify-between gap-4">
+    <!-- pt-10: 画面の上端とタイトルの間に少し余裕を持たせる。 -->
+    <div class="mx-auto max-w-[1400px] px-6 pt-10 pb-6">
+      <header class="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 class="text-xl font-semibold">Calibration</h1>
-          <p class="mt-1 text-sm" :style="{ color: 'var(--text-muted)' }">
+          <h1 class="text-[2.1rem] font-semibold tracking-tight">YouTube Shopping Calibration</h1>
+          <!-- mb-2: 説明文の下にわずかな余白を足す。
+               上は詰めたいので mt を付けない (h1 の行の高さ分だけが間隔になる)。 -->
+          <p class="mb-2 text-sm" :style="{ color: 'var(--text-muted)' }">
             Ambiguous cases and the verdicts given by GS.
           </p>
         </div>
 
-        <div class="flex items-center gap-3">
-          <ThemeToggle />
-          <button
-            type="button"
-            class="flex h-9 items-center gap-2 rounded px-3 text-sm font-medium"
-            :style="{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }"
-            @click="openNew"
-          >
-            <Plus :size="16" />
-            New Case
-          </button>
-        </div>
+        <ThemeToggle />
       </header>
 
-      <div class="mb-4">
+      <!-- 絞り込みの行。New Case は絞り込みではないので FilterBar の中には入れず、
+           同じ行の右端に並べている。FilterBar 側に flex-1 を渡すことで、
+           ボタンの幅の分だけ検索ボックスが縮む。 -->
+      <div class="mb-4 flex items-center gap-3">
         <FilterBar
           v-model:keyword="keyword"
           v-model:responder="responder"
           v-model:verdict="verdict"
           v-model:sort="sort"
           :responders="responders"
+          class="flex-1"
         />
+
+        <button
+          type="button"
+          class="flex h-10 shrink-0 items-center gap-2 rounded px-3 text-sm font-medium"
+          :style="{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }"
+          @click="openNew"
+        >
+          <Plus :size="16" />
+          New Case
+        </button>
       </div>
 
       <p v-if="loading" class="py-8 text-center text-sm" :style="{ color: 'var(--text-muted)' }">
@@ -153,7 +159,8 @@ function onDeleted(id: number) {
       <template v-else>
         <CaseTable :cases="paged" @open="openCase" />
 
-        <div class="mt-4">
+        <!-- mt-8: 表との間を空ける。pb-12: 画面の底に貼り付かないようにする。 -->
+        <div class="mt-8 pb-12">
           <Pagination v-model:page="page" :total="filtered.length" :per-page="PER_PAGE" />
         </div>
       </template>

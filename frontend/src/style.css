@@ -20,6 +20,16 @@
    -------------------------------------------------------------------------- */
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* 文字サイズを既定より 1px ずつ上げる。
+     Tailwind の text-xs / text-sm といったクラスは、この変数を見て大きさを決める。
+     ここを書き換えると、それらを使っている全ての箇所が一斉に変わるので、
+     コンポーネントを 1 つずつ直す必要がない。
+     (見出しは text-[2.1rem] と直接指定しているので、この変更の影響を受けない) */
+  --text-xs: 0.8125rem; /* 12px -> 13px */
+  --text-sm: 0.9375rem; /* 14px -> 15px */
+  --text-base: 1.0625rem; /* 16px -> 17px */
+  --text-lg: 1.1875rem; /* 18px -> 19px */
 }
 
 /* --------------------------------------------------------------------------
@@ -31,6 +41,9 @@
   --bg: #ffffff;
   --surface: #ffffff;
   --surface-subtle: #f7f8f8;
+  /* 一覧の行にマウスを乗せたときの背景。surface-subtle より
+     さらにわずかに濃くして、ヘッダー行と区別が付くようにしている。 */
+  --row-hover: #f1f3f5;
   --border: #e3e5e8;
   --border-strong: #c9ccd1;
   --text: #16181d;
@@ -66,6 +79,7 @@
   --bg: #101215;
   --surface: #171a1f;
   --surface-subtle: #1d2127;
+  --row-hover: #21262e;
   --border: #2a2f37;
   --border-strong: #3c434e;
   --text: #e6e8ec;
@@ -111,6 +125,41 @@ body {
 
 /* フラットデザインの方針: 影とグラデーションは使わない。
    境界は必ず 1px の線で表現する。 */
+
+/* --------------------------------------------------------------------------
+   オーバーレイの登場アニメーション。
+   背景は透明度だけ、中身のパネルは「少し下から浮き上がって拡大する」動きを
+   加える。動く距離と拡大率をごく小さくしているのは、業務アプリで派手な動きが
+   邪魔になるため。ease-out は「最初は速く、最後にゆっくり止まる」曲線で、
+   これがフワッと着地する印象を作る。
+   -------------------------------------------------------------------------- */
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlay-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.overlay-in {
+  animation: overlay-in 180ms ease-out;
+}
+
+.overlay-panel-in {
+  animation: overlay-panel-in 220ms ease-out;
+}
 
 /* 3 行で切り詰めて末尾を "…" にする。Tailwind の line-clamp-3 と同等だが、
    一覧セルで多用するので意味の分かる名前を付けておく。 */

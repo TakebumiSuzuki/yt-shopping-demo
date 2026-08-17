@@ -15,7 +15,7 @@ const responder = defineModel<string>('responder', { required: true })
 const verdict = defineModel<VerdictType | ''>('verdict', { required: true })
 const sort = defineModel<SortOrder>('sort', { required: true })
 
-const controlClass = 'h-9 rounded border px-3 text-sm outline-none'
+const controlClass = 'h-10 rounded border px-3 text-sm outline-none'
 const controlStyle = {
   borderColor: 'var(--border)',
   backgroundColor: 'var(--surface)',

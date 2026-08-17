@@ -125,19 +125,19 @@ const inputStyle = {
   backgroundColor: 'var(--surface)',
   color: 'var(--text)',
 }
-const labelClass = 'mb-1 block text-xs font-medium tracking-wide uppercase'
-const sectionClass = 'mt-6 mb-3 border-b pb-1 text-xs font-medium tracking-wide uppercase'
+const labelClass = 'mb-1 block text-xs font-bold tracking-wide uppercase'
 </script>
 
 <template>
   <!-- 背景。クリックで閉じる。 -->
   <div
-    class="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto p-6"
+    class="overlay-in fixed inset-0 z-40 flex items-start justify-center overflow-y-auto p-6"
     :style="{ backgroundColor: 'var(--overlay-backdrop)' }"
     @click.self="emit('close')"
   >
+    <!-- 43rem = 688px。Tailwind の max-w-3xl (48rem = 768px) から約 10% 縮めた値。 -->
     <div
-      class="w-full max-w-3xl rounded border"
+      class="overlay-panel-in w-full max-w-[43rem] rounded-lg border"
       :style="{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }"
     >
       <!-- ヘッダー -->
@@ -169,29 +169,18 @@ const sectionClass = 'mt-6 mb-3 border-b pb-1 text-xs font-medium tracking-wide 
           </div>
         </div>
 
-        <!-- video_url -->
-        <div class="mt-4">
-          <label class="text-xs font-medium tracking-wide uppercase" :class="labelClass">
-            Video URL
-          </label>
+        <!-- video_url は編集モードでだけ出す。
+             閲覧モードでは上のプレイヤーが動画そのものを見せているので、
+             URL 文字列を並べても情報が増えない。 -->
+        <div v-if="mode === 'edit'" class="mt-4">
+          <label :class="labelClass" :style="{ color: 'var(--text-muted)' }">[Video URL]</label>
           <input
-            v-if="mode === 'edit'"
             v-model="form.video_url"
             type="url"
             placeholder="https://www.youtube.com/watch?v=..."
             :class="inputClass"
             :style="inputStyle"
           />
-          <a
-            v-else
-            :href="form.video_url"
-            target="_blank"
-            rel="noreferrer"
-            class="text-sm break-all underline underline-offset-2"
-            :style="{ color: 'var(--accent)' }"
-          >
-            {{ form.video_url }}
-          </a>
           <p
             v-if="errors.video_url"
             class="mt-1 text-xs"
@@ -202,15 +191,8 @@ const sectionClass = 'mt-6 mb-3 border-b pb-1 text-xs font-medium tracking-wide 
         </div>
 
         <!-- ============ Submission ============ -->
-        <h3
-          :class="sectionClass"
-          :style="{ borderColor: 'var(--border)', color: 'var(--text-muted)' }"
-        >
-          Submission
-        </h3>
-
-        <div class="mb-4">
-          <label :class="labelClass" :style="{ color: 'var(--text-muted)' }">Ambiguity</label>
+        <div class="mt-6 mb-4">
+          <label :class="labelClass" :style="{ color: 'var(--text-muted)' }">[Ambiguity]</label>
           <textarea
             v-if="mode === 'edit'"
             v-model="form.ambiguity"
@@ -232,7 +214,7 @@ const sectionClass = 'mt-6 mb-3 border-b pb-1 text-xs font-medium tracking-wide 
         <div class="mb-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label :class="labelClass" :style="{ color: 'var(--text-muted)' }">
-              Initial verdict
+              [Initial verdict]
             </label>
             <select
               v-if="mode === 'edit'"
@@ -254,7 +236,9 @@ const sectionClass = 'mt-6 mb-3 border-b pb-1 text-xs font-medium tracking-wide 
           </div>
 
           <div>
-            <label :class="labelClass" :style="{ color: 'var(--text-muted)' }">Author email</label>
+            <label :class="labelClass" :style="{ color: 'var(--text-muted)' }"
+              >[Author email]</label
+            >
             <input
               v-if="mode === 'edit'"
               v-model="form.author_email"
@@ -278,16 +262,12 @@ const sectionClass = 'mt-6 mb-3 border-b pb-1 text-xs font-medium tracking-wide 
           </div>
         </div>
 
-        <!-- ============ Verdict ============ -->
-        <h3
-          :class="sectionClass"
-          :style="{ borderColor: 'var(--border)', color: 'var(--text-muted)' }"
-        >
-          Verdict
-        </h3>
+        <!-- 一般メンバーの入力 (ここまで) と GS の回答 (ここから) の区切り線。 -->
+        <hr class="my-6" :style="{ borderColor: 'var(--border)' }" />
 
+        <!-- ============ Verdict ============ -->
         <div class="mb-4">
-          <label :class="labelClass" :style="{ color: 'var(--text-muted)' }">Reasoning</label>
+          <label :class="labelClass" :style="{ color: 'var(--text-muted)' }">[Reasoning]</label>
           <textarea
             v-if="mode === 'edit'"
             v-model="form.reasoning"
@@ -311,7 +291,9 @@ const sectionClass = 'mt-6 mb-3 border-b pb-1 text-xs font-medium tracking-wide 
 
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label :class="labelClass" :style="{ color: 'var(--text-muted)' }">Final verdict</label>
+            <label :class="labelClass" :style="{ color: 'var(--text-muted)' }"
+              >[Final verdict]</label
+            >
             <select
               v-if="mode === 'edit'"
               v-model="form.final_verdict"
@@ -334,7 +316,7 @@ const sectionClass = 'mt-6 mb-3 border-b pb-1 text-xs font-medium tracking-wide 
 
           <div>
             <label :class="labelClass" :style="{ color: 'var(--text-muted)' }">
-              Responder email
+              [Responder email]
             </label>
             <input
               v-if="mode === 'edit'"
