@@ -75,7 +75,11 @@ async function save() {
       ? await updateCase(props.caseItem.id, { ...form })
       : await createCase({ ...form })
     showSuccess(props.caseItem ? 'Case saved.' : 'Case created.')
+    // 親に結果を渡してからオーバーレイを閉じる。順番が逆だと、
+    // 一覧が更新される前に閉じてしまい、古い内容が残って見える。
+    // 保存できたことはトーストで伝わるので、開いたままにしておく必要はない。
     emit('saved', saved)
+    emit('close')
   } catch (e) {
     const error = e as ApiError
     // サーバー側の検証結果もフィールド直下に出す。
