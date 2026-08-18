@@ -1,5 +1,5 @@
-import { createApp } from 'vue'
-import './style.css'
-import App from './App.vue'
+import { bootstrapApplication } from '@angular/platform-browser'
+import { appConfig } from './app/app.config'
+import { App } from './app/app'
 
-createApp(App).mount('#app')
+bootstrapApplication(App, appConfig).catch((err) => console.error(err))

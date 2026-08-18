@@ -1,0 +1,32 @@
+<!-- 3 分割のグリッド。真ん中の列にボタンを置くことで、
+     左の件数表示の長さに関係なくボタンが画面中央に来る
+     (justify-between だと、件数表示の文字数でボタン位置がずれる)。 -->
+<div class="grid grid-cols-3 items-center text-sm" [style]="{ color: 'var(--text-muted)' }">
+  <span>Showing {{ from() }}–{{ to() }} of {{ total() }}</span>
+
+  <div class="flex items-center justify-center gap-2">
+    <button
+      type="button"
+      class="flex h-8 items-center gap-1 rounded border px-2 disabled:opacity-40"
+      [style]="buttonStyle"
+      [disabled]="page() <= 1"
+      (click)="go(page() - 1)"
+    >
+      <lucide-icon [img]="ChevronLeft" [size]="16" />
+      Prev
+    </button>
+
+    <span [style]="{ color: 'var(--text)' }">{{ page() }} / {{ pageCount() }}</span>
+
+    <button
+      type="button"
+      class="flex h-8 items-center gap-1 rounded border px-2 disabled:opacity-40"
+      [style]="buttonStyle"
+      [disabled]="page() >= pageCount()"
+      (click)="go(page() + 1)"
+    >
+      Next
+      <lucide-icon [img]="ChevronRight" [size]="16" />
+    </button>
+  </div>
+</div>

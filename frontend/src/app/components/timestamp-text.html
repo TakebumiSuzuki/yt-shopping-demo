@@ -1,0 +1,25 @@
+<!-- whitespace-pre-wrap: 入力された改行をそのまま表示する。
+
+     Angular はテンプレート中の改行・インデントを空白1つに畳む。
+     {{ }} をタグと同じ行に詰めて書かないと "@12:15" の前後に
+     余計な空白が入ってしまうので、ここだけ改行を入れずに書いている。
+     文字だけの断片も <span> で包むと、周りの改行が「空白だけの行」として
+     消えてくれる。 -->
+<p class="text-sm leading-6 whitespace-pre-wrap" [style]="{ color: 'var(--text)' }">
+  <!-- track $index: 同じ文字列の断片が複数あっても区別できるように、位置で識別する。 -->
+  @for (segment of segments(); track $index) {
+    <!-- prettier-ignore -->
+    @if (segment.kind === 'timestamp') {
+      <button
+        type="button"
+        class="underline underline-offset-2"
+        [style]="{ color: 'var(--accent)' }"
+        [title]="'Jump to ' + segment.text.slice(1)"
+        (click)="seek.emit(segment.seconds)"
+      >{{ segment.text }}</button>
+    }
+    @else {
+      <span>{{ segment.text }}</span>
+    }
+  }
+</p>

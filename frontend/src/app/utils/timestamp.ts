@@ -16,7 +16,8 @@ const TIMESTAMP_RE = /@(\d{1,3}):([0-5]\d)(?::([0-5]\d))?/g
 
 /** テキストを「ただの文字列」と「タイムスタンプ」に切り分けた 1 片。 */
 export type Segment =
-  { kind: 'text'; text: string } | { kind: 'timestamp'; text: string; seconds: number }
+  | { kind: 'text'; text: string }
+  | { kind: 'timestamp'; text: string; seconds: number }
 
 /**
  * テキストを順番どおりの断片に分解する。1 つの本文に複数含まれてよい。

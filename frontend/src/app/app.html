@@ -1,0 +1,63 @@
+<div class="min-h-screen" [style]="{ 'background-color': 'var(--bg)', color: 'var(--text)' }">
+  <!-- pt-10: 画面の上端とタイトルの間に少し余裕を持たせる。 -->
+  <div class="mx-auto max-w-[1400px] px-6 pt-10 pb-6">
+    <header class="mb-6 flex items-start justify-between gap-4">
+      <div>
+        <h1 class="text-[2.1rem] font-semibold tracking-tight">YouTube Shopping Calibration</h1>
+        <!-- mb-2: 説明文の下にわずかな余白を足す。
+             上は詰めたいので mt を付けない (h1 の行の高さ分だけが間隔になる)。 -->
+        <p class="mb-2 text-sm" [style]="{ color: 'var(--text-muted)' }">
+          Ambiguous cases and the verdicts given by GS.
+        </p>
+      </div>
+
+      <app-theme-toggle />
+    </header>
+
+    <!-- 絞り込みの行。New Case は絞り込みではないので FilterBar の中には入れず、
+         同じ行の右端に並べている。FilterBar 側に flex-1 を渡すことで、
+         ボタンの幅の分だけ検索ボックスが縮む。 -->
+    <div class="mb-4 flex items-center gap-3">
+      <app-filter-bar
+        class="flex-1"
+        [(keyword)]="keyword"
+        [(responder)]="responder"
+        [(verdict)]="verdict"
+        [(sort)]="sort"
+        [responders]="responders()"
+      />
+
+      <button
+        type="button"
+        class="flex h-10 shrink-0 items-center gap-2 rounded px-3 text-sm font-medium"
+        [style]="{ 'background-color': 'var(--accent)', color: 'var(--accent-text)' }"
+        (click)="openNew()"
+      >
+        <lucide-icon [img]="Plus" [size]="16" />
+        New Case
+      </button>
+    </div>
+
+    @if (loading()) {
+      <p class="py-8 text-center text-sm" [style]="{ color: 'var(--text-muted)' }">Loading…</p>
+    } @else {
+      <app-case-table [cases]="paged()" (open)="openCase($event)" />
+
+      <!-- mt-8: 表との間を空ける。pb-12: 画面の底に貼り付かないようにする。 -->
+      <div class="mt-8 pb-12">
+        <app-pagination [(page)]="page" [total]="filtered().length" [perPage]="PER_PAGE" />
+      </div>
+    }
+  </div>
+
+  @if (overlayOpen()) {
+    <app-case-overlay
+      [caseItem]="selected()"
+      (closed)="overlayOpen.set(false)"
+      (saved)="onSaved($event)"
+      (deleted)="onDeleted($event)"
+    />
+  }
+
+  <app-toast-container />
+</div>

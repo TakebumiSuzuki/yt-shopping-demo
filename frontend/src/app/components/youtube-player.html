@@ -1,0 +1,20 @@
+<!-- 動画。場所は最初から確保しておき、URL 未入力のときは灰色の箱を出す。
+
+     #playerHost の中身は IFrame API に丸ごと置き換えられるので、
+     Angular が管理する要素 (下のプレースホルダ) は必ず外に置く。
+     中に入れると、API が消した DOM を Angular がまだ持っている状態になって壊れる。 -->
+<div
+  class="relative aspect-video w-full overflow-hidden rounded border"
+  [style]="{ 'border-color': 'var(--border)', 'background-color': 'var(--surface-subtle)' }"
+>
+  <div #playerHost class="h-full w-full"></div>
+
+  @if (showPlaceholder()) {
+    <div
+      class="absolute inset-0 flex items-center justify-center text-sm"
+      [style]="{ color: 'var(--text-muted)' }"
+    >
+      Enter a YouTube URL to preview the video
+    </div>
+  }
+</div>

@@ -1,0 +1,61 @@
+<div class="flex flex-wrap items-center gap-3">
+  <!-- キーワード検索。対象は ambiguity と reasoning の両方。 -->
+  <div class="relative min-w-64 flex-1">
+    <!-- <lucide-icon> に付けた class は、ホスト要素と中の <svg> の両方に付く。
+         absolute のような位置指定を直接渡すと二重に効いてずれるので、
+         位置は外側の <span> に持たせる。 -->
+    <span
+      class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+      [style]="{ color: 'var(--text-muted)' }"
+    >
+      <lucide-icon [img]="Search" [size]="16" />
+    </span>
+    <!-- signal には [(ngModel)] を直接繋げないので、
+         読み取り ([ngModel]) と書き込み ((ngModelChange)) を分けて書く。 -->
+    <input
+      type="search"
+      placeholder="Search ambiguity and reasoning"
+      [class]="controlClass + ' w-full pl-9'"
+      [style]="controlStyle"
+      [ngModel]="keyword()"
+      (ngModelChange)="keyword.set($event)"
+    />
+  </div>
+
+  <select
+    [class]="controlClass"
+    [style]="controlStyle"
+    [ngModel]="responder()"
+    (ngModelChange)="responder.set($event)"
+  >
+    <option value="">All responders</option>
+    @for (email of responders(); track email) {
+      <option [value]="email">{{ email }}</option>
+    }
+  </select>
+
+  <select
+    [class]="controlClass"
+    [style]="controlStyle"
+    [ngModel]="verdict()"
+    (ngModelChange)="verdict.set($event)"
+  >
+    <option value="">All verdicts</option>
+    @for (v of VERDICTS; track v) {
+      <option [value]="v">{{ VERDICT_LABELS[v] }}</option>
+    }
+  </select>
+
+  <div class="flex items-center gap-2">
+    <lucide-icon [img]="ArrowDownUp" [size]="16" [style]="{ color: 'var(--text-muted)' }" />
+    <select
+      [class]="controlClass"
+      [style]="controlStyle"
+      [ngModel]="sort()"
+      (ngModelChange)="sort.set($event)"
+    >
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+    </select>
+  </div>
+</div>

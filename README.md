@@ -16,11 +16,11 @@ YouTube Shopping チームで、動画と紐づけられた販売商品が適切
 
 ```
 backend/    Flask + SQLAlchemy 2.0 + Alembic + Pydantic  (ポート 5000)
-frontend/   Vue 3 + Vite + TypeScript + Tailwind CSS v4  (ポート 5173)
+frontend/   Angular 20 + TypeScript + Tailwind CSS v4    (ポート 4200)
 postgres    .devcontainer/docker-compose.yml のサービス   (ポート 5432)
 ```
 
-Postgres は devcontainer と一緒に起動する。Flask と Vite は手動で起動する。
+Postgres は devcontainer と一緒に起動する。Flask と Angular は手動で起動する。
 
 ---
 
@@ -53,13 +53,13 @@ uv run flask run
 ```bash
 cd frontend
 npm install               # 初回のみ
-npm run dev
+npm run dev               # ng serve と同じ
 ```
 
-→ http://localhost:5173
+→ http://localhost:4200
 
-Vite が `/api` へのリクエストを Flask (5000) へ中継するので、
-ブラウザからは 5173 番だけを見ればよい（CORS の設定は不要）。
+`frontend/proxy.conf.json` の設定により、開発サーバーが `/api` へのリクエストを
+Flask (5000) へ中継する。ブラウザからは 4200 番だけを見ればよい（CORS の設定は不要）。
 
 ---
 

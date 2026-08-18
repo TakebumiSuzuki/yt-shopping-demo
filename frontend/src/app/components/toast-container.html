@@ -1,0 +1,25 @@
+<!-- pointer-events-none で、トーストが無い場所のクリックを下の画面へ通す。 -->
+<div class="pointer-events-none fixed right-4 bottom-4 z-50 flex flex-col gap-2">
+  @for (toast of toastStore.toasts(); track toast.id) {
+    <div
+      class="pointer-events-auto flex max-w-sm items-start gap-2 rounded px-3 py-2 text-sm"
+      [style]="{
+        'background-color': toast.kind === 'success' ? 'var(--toast-ok-bg)' : 'var(--toast-err-bg)',
+        color: 'var(--toast-fg)',
+      }"
+    >
+      <span class="mt-0.5 shrink-0">
+        <lucide-icon [img]="toast.kind === 'success' ? CircleCheck : CircleAlert" [size]="16" />
+      </span>
+      <span class="flex-1">{{ toast.message }}</span>
+      <button
+        type="button"
+        class="shrink-0 opacity-80"
+        title="Dismiss"
+        (click)="toastStore.dismiss(toast.id)"
+      >
+        <lucide-icon [img]="X" [size]="14" />
+      </button>
+    </div>
+  }
+</div>

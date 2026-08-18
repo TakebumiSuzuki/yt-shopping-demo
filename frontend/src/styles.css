@@ -1,7 +1,10 @@
-/* Inter (可変フォント)。npm パッケージから読むので外部 CDN に依存しない。 */
-@import '@fontsource-variable/inter';
+/* Tailwind v4 の読み込み。v3 の @tailwind base/components/utilities の代わり。
+   Angular では PostCSS 経由で動かすので、.postcssrc.json に
+   @tailwindcss/postcss を登録してある (Vite プラグインは使えない)。
 
-/* Tailwind v4 の読み込み。v3 の @tailwind base/components/utilities の代わり。 */
+   Inter (可変フォント) は angular.json の styles 配列で
+   node_modules/@fontsource-variable/inter/index.css を直接読んでいる。
+   外部 CDN に依存しない。 */
 @import 'tailwindcss';
 
 /* --------------------------------------------------------------------------
@@ -10,7 +13,7 @@
    ここで @custom-variant を定義して上書きし、<html data-theme="dark"> が
    付いているときだけ dark: が効くようにする。
    :where() を使うのは詳細度を 0 に保つため (通常のクラスと競合させない)。
-   OS 設定を初期値にする処理は composables/useTheme.ts が担当する。
+   OS 設定を初期値にする処理は services/theme-store.ts が担当する。
    -------------------------------------------------------------------------- */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
@@ -110,8 +113,16 @@
 }
 
 html,
-body {
+body,
+app-root {
   height: 100%;
+}
+
+/* Angular は <app-root> という「箱」を1つ挟んでコンポーネントを描画する。
+   既定では display: inline なので、中の div の高さや幅が正しく効かない。
+   block にして、ただの入れ物として振る舞わせる。 */
+app-root {
+  display: block;
 }
 
 body {

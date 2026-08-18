@@ -1,0 +1,328 @@
+<!-- 背景。クリックで閉じる。
+     背景そのものはキーボードで操作する対象ではない (Tab の順番に入れると邪魔になる)。
+     キーボードからは Escape で閉じられるようにしてあるので、
+     「クリックにはキー操作も付けろ」という2つの規則はここでは外している。 -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<div
+  class="overlay-in fixed inset-0 z-40 flex items-start justify-center overflow-y-auto p-6"
+  [style]="{ 'background-color': 'var(--overlay-backdrop)' }"
+  (click)="onBackdropClick($event)"
+>
+  <!-- 43rem = 688px。Tailwind の max-w-3xl (48rem = 768px) から約 10% 縮めた値。 -->
+  <div
+    class="overlay-panel-in w-full max-w-[43rem] rounded-lg border"
+    [style]="{ 'background-color': 'var(--surface)', 'border-color': 'var(--border)' }"
+  >
+    <!-- ヘッダー -->
+    <div
+      class="flex items-center justify-between border-b px-5 py-3"
+      [style]="{ 'border-color': 'var(--border)' }"
+    >
+      <h2 class="text-sm font-semibold">
+        {{ caseItem() ? 'Case #' + caseItem()!.id : 'New case' }}
+      </h2>
+      <button type="button" title="Close" (click)="closed.emit()">
+        <lucide-icon [img]="X" [size]="18" [style]="{ color: 'var(--text-muted)' }" />
+      </button>
+    </div>
+
+    <div class="px-5 pb-5">
+      <div class="mt-5">
+        <app-youtube-player [videoId]="videoId()" />
+      </div>
+
+      <!-- video_url は編集モードでだけ出す。
+           閲覧モードでは上のプレイヤーが動画そのものを見せているので、
+           URL 文字列を並べても情報が増えない。 -->
+      @if (mode() === 'edit') {
+        <div class="mt-4">
+          <label [class]="labelClass" [style]="{ color: 'var(--text-muted)' }" for="video_url"
+            >[Video URL]</label
+          >
+          <input
+            type="url"
+            placeholder="https://www.youtube.com/watch?v=..."
+            [class]="inputClass"
+            [style]="inputStyle"
+            [ngModel]="form().video_url"
+            (ngModelChange)="patch('video_url', $event)"
+            id="video_url"
+          />
+          @if (errors().video_url; as message) {
+            <p class="mt-1 text-xs" [style]="{ color: 'var(--v-notrelated-fg)' }">{{ message }}</p>
+          }
+        </div>
+      }
+
+      <!-- ============ Submission ============ -->
+      <div class="mt-6 mb-4">
+        <label [class]="labelClass" [style]="{ color: 'var(--text-muted)' }" for="ambiguity"
+          >[Ambiguity]</label
+        >
+        @if (mode() === 'edit') {
+          <textarea
+            rows="5"
+            placeholder="What is unclear? Use @12:15 to point at a moment in the video."
+            [class]="inputClass"
+            [style]="inputStyle"
+            [ngModel]="form().ambiguity"
+            (ngModelChange)="patch('ambiguity', $event)"
+            id="ambiguity"
+          ></textarea>
+        } @else {
+          <app-timestamp-text [text]="form().ambiguity" (seek)="seek($event)" />
+        }
+        @if (errors().ambiguity; as message) {
+          <p class="mt-1 text-xs" [style]="{ color: 'var(--v-notrelated-fg)' }">{{ message }}</p>
+        }
+      </div>
+
+      <div class="mb-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label
+            [class]="labelClass"
+            [style]="{ color: 'var(--text-muted)' }"
+            for="initial_verdict"
+          >
+            [Initial verdict]
+          </label>
+          @if (mode() === 'edit') {
+            <select
+              [class]="inputClass"
+              [style]="inputStyle"
+              [ngModel]="form().initial_verdict"
+              (ngModelChange)="patch('initial_verdict', $event)"
+              id="initial_verdict"
+            >
+              <option value="">— Select —</option>
+              @for (v of VERDICTS; track v) {
+                <option [value]="v">{{ VERDICT_LABELS[v] }}</option>
+              }
+            </select>
+          } @else if (form().initial_verdict; as verdict) {
+            <app-verdict-badge [verdict]="verdict" />
+          }
+          @if (errors().initial_verdict; as message) {
+            <p class="mt-1 text-xs" [style]="{ color: 'var(--v-notrelated-fg)' }">{{ message }}</p>
+          }
+        </div>
+
+        <div>
+          <label [class]="labelClass" [style]="{ color: 'var(--text-muted)' }" for="author_email"
+            >[Author email]</label
+          >
+          @if (mode() === 'edit') {
+            <input
+              type="email"
+              [class]="inputClass"
+              [style]="inputStyle"
+              [ngModel]="form().author_email"
+              (ngModelChange)="patch('author_email', $event)"
+              id="author_email"
+            />
+          } @else {
+            <div class="text-sm">
+              {{ form().author_email }}
+              @if (caseItem(); as item) {
+                <span class="ml-2 text-xs" [style]="{ color: 'var(--text-muted)' }">
+                  {{ formatDateTime(item.created_at) }}
+                </span>
+              }
+            </div>
+          }
+          @if (errors().author_email; as message) {
+            <p class="mt-1 text-xs" [style]="{ color: 'var(--v-notrelated-fg)' }">{{ message }}</p>
+          }
+        </div>
+      </div>
+
+      <!-- 一般メンバーの入力 (ここまで) と GS の回答 (ここから) の区切り線。 -->
+      <hr class="my-6" [style]="{ 'border-color': 'var(--border)' }" />
+
+      <!-- ============ Verdict ============ -->
+      <div class="mb-4">
+        <label [class]="labelClass" [style]="{ color: 'var(--text-muted)' }" for="reasoning"
+          >[Reasoning]</label
+        >
+        @if (mode() === 'edit') {
+          <textarea
+            rows="5"
+            placeholder="Required when a final verdict is set."
+            [class]="inputClass"
+            [style]="inputStyle"
+            [ngModel]="form().reasoning"
+            (ngModelChange)="patch('reasoning', $event)"
+            id="reasoning"
+          ></textarea>
+        } @else if (form().reasoning) {
+          <app-timestamp-text [text]="form().reasoning" (seek)="seek($event)" />
+        } @else {
+          <p class="text-sm italic" [style]="{ color: 'var(--text-muted)' }">Not answered yet.</p>
+        }
+        @if (errors().reasoning; as message) {
+          <p class="mt-1 text-xs" [style]="{ color: 'var(--v-notrelated-fg)' }">{{ message }}</p>
+        }
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label [class]="labelClass" [style]="{ color: 'var(--text-muted)' }" for="final_verdict"
+            >[Final verdict]</label
+          >
+          @if (mode() === 'edit') {
+            <select
+              [class]="inputClass"
+              [style]="inputStyle"
+              [ngModel]="form().final_verdict"
+              (ngModelChange)="patch('final_verdict', $event)"
+              id="final_verdict"
+            >
+              <option value="">— Not answered —</option>
+              @for (v of VERDICTS; track v) {
+                <option [value]="v">{{ VERDICT_LABELS[v] }}</option>
+              }
+            </select>
+          } @else if (form().final_verdict; as verdict) {
+            <app-verdict-badge [verdict]="verdict" />
+          } @else {
+            <span class="text-sm" [style]="{ color: 'var(--text-muted)' }">—</span>
+          }
+          @if (errors().final_verdict; as message) {
+            <p class="mt-1 text-xs" [style]="{ color: 'var(--v-notrelated-fg)' }">{{ message }}</p>
+          }
+        </div>
+
+        <div>
+          <label
+            [class]="labelClass"
+            [style]="{ color: 'var(--text-muted)' }"
+            for="responder_email"
+          >
+            [Responder email]
+          </label>
+          @if (mode() === 'edit') {
+            <input
+              type="email"
+              [class]="inputClass"
+              [style]="inputStyle"
+              [ngModel]="form().responder_email"
+              (ngModelChange)="patch('responder_email', $event)"
+              id="responder_email"
+            />
+          } @else {
+            <div class="text-sm">
+              @if (form().responder_email) {
+                {{ form().responder_email }}
+                @if (caseItem()?.answered_at; as answeredAt) {
+                  <span class="ml-2 text-xs" [style]="{ color: 'var(--text-muted)' }">
+                    {{ formatDateTime(answeredAt) }}
+                  </span>
+                }
+              } @else {
+                <span [style]="{ color: 'var(--text-muted)' }">—</span>
+              }
+            </div>
+          }
+          @if (errors().responder_email; as message) {
+            <p class="mt-1 text-xs" [style]="{ color: 'var(--v-notrelated-fg)' }">{{ message }}</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- フッター -->
+    <div
+      class="flex items-center justify-between border-t px-5 py-3"
+      [style]="{ 'border-color': 'var(--border)' }"
+    >
+      @if (caseItem()) {
+        <button
+          type="button"
+          class="flex h-9 items-center gap-2 rounded border px-3 text-sm"
+          [style]="{ 'border-color': 'var(--border)', color: 'var(--v-notrelated-fg)' }"
+          [disabled]="saving()"
+          (click)="confirmingDelete.set(true)"
+        >
+          <lucide-icon [img]="Trash2" [size]="16" />
+          Delete
+        </button>
+      } @else {
+        <span></span>
+      }
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="h-9 rounded border px-3 text-sm"
+          [style]="{ 'border-color': 'var(--border)', color: 'var(--text)' }"
+          (click)="mode() === 'edit' ? cancelEdit() : closed.emit()"
+        >
+          {{ mode() === 'edit' ? 'Cancel' : 'Close' }}
+        </button>
+
+        @if (mode() === 'view') {
+          <button
+            type="button"
+            class="flex h-9 items-center gap-2 rounded px-3 text-sm font-medium"
+            [style]="{ 'background-color': 'var(--accent)', color: 'var(--accent-text)' }"
+            (click)="mode.set('edit')"
+          >
+            <lucide-icon [img]="Pencil" [size]="16" />
+            Edit
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="flex h-9 items-center gap-2 rounded px-3 text-sm font-medium disabled:opacity-60"
+            [style]="{ 'background-color': 'var(--accent)', color: 'var(--accent-text)' }"
+            [disabled]="saving()"
+            (click)="save()"
+          >
+            <lucide-icon [img]="Save" [size]="16" />
+            {{ saving() ? 'Saving…' : 'Save' }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- 削除の確認。誰でも削除できる状態なので、誤操作を防ぐために必ず挟む。 -->
+  @if (confirmingDelete()) {
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-6"
+      [style]="{ 'background-color': 'var(--overlay-backdrop)' }"
+      (click)="$event.target === $event.currentTarget && confirmingDelete.set(false)"
+    >
+      <div
+        class="w-full max-w-sm rounded border p-5"
+        [style]="{ 'background-color': 'var(--surface)', 'border-color': 'var(--border)' }"
+      >
+        <h3 class="text-sm font-semibold">Delete this case?</h3>
+        <p class="mt-2 text-sm" [style]="{ color: 'var(--text-muted)' }">
+          This cannot be undone. The submission and the verdict will both be removed.
+        </p>
+        <div class="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            class="h-9 rounded border px-3 text-sm"
+            [style]="{ 'border-color': 'var(--border)', color: 'var(--text)' }"
+            (click)="confirmingDelete.set(false)"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="flex h-9 items-center gap-2 rounded px-3 text-sm font-medium disabled:opacity-60"
+            [style]="{ 'background-color': 'var(--v-notrelated-fg)', color: '#ffffff' }"
+            [disabled]="saving()"
+            (click)="remove()"
+          >
+            <lucide-icon [img]="Trash2" [size]="16" />
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
